@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SurakshaSetu — AI-Style Digital Safety Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0B1526;
+    --bg-2: #0E1C33;
+    --surface: #122036;
+    --surface-2: #1B2C48;
+    --border: #24354F;
+    --text: #EDF1F7;
+    --muted: #8DA0BC;
+    --brand: #F2703B;
+    --brand-dim: #C9582A;
+    --safe: #38B88A;
+    --caution: #D9A441;
+    --danger: #E1544F;
+    --focus: #6FB8FF;
+    --radius: 14px;
+  }
+
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+  body{
+    margin:0;
+    background: radial-gradient(1200px 700px at 15% -10%, #142744 0%, var(--bg) 55%), var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .hin{ font-family: 'Noto Sans Devanagari', 'Inter', sans-serif; }
+  h1,h2,h3, .display{ font-family:'Space Grotesk', 'Inter', sans-serif; letter-spacing: -0.01em; }
+  a{ color: inherit; }
+  :focus-visible{ outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+
+  .wrap{ max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  header{ padding: 28px 0 8px; }
+  .nav{ display:flex; align-items:center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .brandmark{ display:flex; align-items:center; gap: 12px; }
+  .shield-icon{ width: 34px; height: 34px; flex-shrink: 0; }
+  .brand-name{ font-size: 19px; font-weight: 700; }
+  .brand-name .hin{ font-size: 13px; color: var(--muted); font-weight: 500; display:block; margin-top: 1px; }
+  .tagline{ color: var(--muted); font-size: 14px; text-align: right; max-width: 260px; }
+
+  .hero{ padding: 56px 0 40px; }
+  .hero-heading{ font-size: clamp(28px, 4.4vw, 44px); font-weight: 700; max-width: 760px; margin: 0 0 12px; }
+  .hero-sub{ color: var(--muted); font-size: 17px; max-width: 620px; margin: 0 0 36px; }
+
+  .analyzer{ display:grid; grid-template-columns: 1.15fr 1fr; gap: 24px; align-items: stretch; }
+  @media (max-width: 840px){ .analyzer{ grid-template-columns: 1fr; } }
+
+  .panel{ background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; }
+  .panel-label{ font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; margin-bottom: 12px; }
+
+  textarea{
+    width: 100%; min-height: 150px; resize: vertical;
+    background: var(--bg-2); border: 1px solid var(--border); border-radius: 10px;
+    color: var(--text); font-family: inherit; font-size: 15px; padding: 14px;
+  }
+  textarea::placeholder{ color: #5C6E88; }
+
+  .examples{ display:flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+  .chip{
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+    font-size: 12.5px; padding: 7px 12px; border-radius: 999px; cursor: pointer;
+    transition: border-color .15s ease, color .15s ease;
+  }
+  .chip:hover{ border-color: var(--brand); color: var(--text); }
+
+  .cta-row{ display:flex; align-items:center; gap: 14px; margin-top: 18px; }
+  .btn-primary{
+    background: var(--brand); color: #1A0D06; border: none; font-weight: 700; font-size: 15px;
+    padding: 13px 22px; border-radius: 10px; cursor: pointer; transition: background .15s ease, transform .1s ease;
+  }
+  .btn-primary:hover{ background: #FF8A54; }
+  .btn-primary:active{ transform: translateY(1px); }
+  .status-text{ color: var(--muted); font-size: 13.5px; }
+
+  .result-panel{ display:flex; flex-direction: column; align-items: center; justify-content: center; text-align:center; min-height: 260px; }
+  .result-empty{ color: var(--muted); font-size: 14.5px; }
+  .result-empty .shield-icon{ margin: 0 auto 14px; opacity: .35; }
+
+  .verdict-shield{ width: 76px; height: 76px; margin-bottom: 10px; }
+  .verdict-badge{
+    display:inline-block; padding: 5px 14px; border-radius: 999px; font-weight: 700; font-size: 13px;
+    text-transform: uppercase; letter-spacing: .05em; margin-bottom: 10px;
+  }
+  .verdict-badge.safe{ background: rgba(56,184,138,.15); color: var(--safe); }
+  .verdict-badge.caution{ background: rgba(217,164,65,.15); color: var(--caution); }
+  .verdict-badge.high_risk{ background: rgba(225,84,79,.15); color: var(--danger); }
+
+  .confidence{ color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+  .explanation{ font-size: 14.5px; margin-bottom: 14px; max-width: 380px; }
+  .redflags{ text-align: left; width: 100%; max-width: 380px; margin: 0 0 14px; padding: 0; list-style: none; }
+  .redflags li{ font-size: 13.5px; color: var(--muted); padding: 6px 0 6px 22px; position: relative; border-top: 1px solid var(--border); }
+  .redflags li:first-child{ border-top: none; }
+  .redflags li::before{ content: "•"; position:absolute; left: 4px; color: var(--brand); }
+  .action-box{
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; font-size: 13.5px; text-align: left; width: 100%; max-width: 380px;
+  }
+  .action-box b{ display:block; margin-bottom: 3px; color: var(--text); }
+
+  .section{ padding: 64px 0; }
+  .section-title{ font-size: 26px; font-weight: 700; margin-bottom: 8px; }
+  .section-sub{ color: var(--muted); font-size: 15px; margin-bottom: 32px; max-width: 560px; }
+
+  .steps{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  @media (max-width: 780px){ .steps{ grid-template-columns: 1fr; } }
+  .step{ background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; }
+  .step-num{ font-family:'Space Grotesk', sans-serif; font-size: 13px; color: var(--brand); font-weight: 700; margin-bottom: 10px; }
+  .step h3{ font-size: 17px; margin: 0 0 6px; }
+  .step p{ color: var(--muted); font-size: 14px; margin: 0; }
+
+  .audience{ display:grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  @media (max-width: 900px){ .audience{ grid-template-columns: repeat(2, 1fr); } }
+  .aud-card{ border: 1px solid var(--border); border-radius: 12px; padding: 18px; background: var(--surface); text-align:center; }
+  .aud-card .emoji{ font-size: 26px; display:block; margin-bottom: 8px; }
+  .aud-card span.label{ font-size: 13.5px; color: var(--muted); }
+
+  .badge-note{
+    display:inline-flex; align-items:center; gap:8px; background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 999px; padding: 7px 14px; font-size: 12.5px; color: var(--muted); margin-bottom: 18px;
+  }
+  .badge-note .dot{ width:7px; height:7px; border-radius:50%; background: var(--safe); flex-shrink:0; }
+
+  footer{ border-top: 1px solid var(--border); padding: 26px 0 40px; color: var(--muted); font-size: 13px; display:flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+
+  @media (prefers-reduced-motion: reduce){ *{ animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="nav">
+      <div class="brandmark">
+        <svg class="shield-icon" viewBox="0 0 48 48" fill="none">
+          <path d="M24 4L8 11V22C8 33 14.6 41.6 24 44C33.4 41.6 40 33 40 22V11L24 4Z" stroke="#F2703B" stroke-width="2.5" fill="rgba(242,112,59,0.08)"/>
+          <path d="M17 24L22 29L32 18" stroke="#F2703B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <div class="brand-name">SurakshaSetu<span class="hin">सुरक्षा सेतु — a bridge to safer clicks</span></div>
+        </div>
+      </div>
+      <div class="tagline">Digital safety assistant · Functional prototype</div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="badge-note"><span class="dot"></span> Runs fully in your browser — no server, no API key, no data leaves your device</div>
+    <h1 class="hero-heading">Not sure if that message is real?</h1>
+    <p class="hero-sub">Paste any suspicious SMS, email, or link below. SurakshaSetu scans it for common fraud patterns and gives you a plain-language safety verdict — no technical knowledge needed.</p>
+
+    <div class="analyzer">
+      <div class="panel">
+        <div class="panel-label">Paste a message or link</div>
+        <textarea id="inputText" placeholder="e.g. Dear customer, your KYC has expired. Update immediately at http://kyc-verify-bank.in or your account will be blocked in 24 hours."></textarea>
+        <div class="examples">
+          <button class="chip" data-example="fake-kyc">Fake KYC alert</button>
+          <button class="chip" data-example="lottery">Lottery win SMS</button>
+          <button class="chip" data-example="genuine">Genuine delivery update</button>
+        </div>
+        <div class="cta-row">
+          <button class="btn-primary" id="analyzeBtn">Check this message</button>
+          <span class="status-text" id="statusText"></span>
+        </div>
+      </div>
+
+      <div class="panel result-panel" id="resultPanel">
+        <div class="result-empty" id="resultEmpty">
+          <svg class="shield-icon" viewBox="0 0 48 48" fill="none">
+            <path d="M24 4L8 11V22C8 33 14.6 41.6 24 44C33.4 41.6 40 33 40 22V11L24 4Z" stroke="#8DA0BC" stroke-width="2"/>
+          </svg>
+          Your safety verdict will appear here once you check a message.
+        </div>
+        <div id="resultContent" style="display:none; width:100%;"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <h2 class="section-title">How it works</h2>
+    <p class="section-sub">Three steps between a citizen and a scam — designed so the safety check happens at the exact moment of doubt.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <h3>Paste the message</h3>
+        <p>Copy any SMS, email, WhatsApp forward, or link you're unsure about, straight into the box above.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <h3>Rule engine scans for scam patterns</h3>
+        <p>The assistant checks for urgency tactics, fake sender identities, suspicious links, and known fraud language — instantly, in your browser.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <h3>Get a plain-language verdict</h3>
+        <p>A simple Safe, Caution, or High Risk result — with the reasons why, and what to do next.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="audience">
+    <h2 class="section-title">Built for the citizens most at risk</h2>
+    <p class="section-sub">SurakshaSetu is designed for people who are rarely the audience of enterprise cybersecurity tools.</p>
+    <div class="audience">
+      <div class="aud-card"><span class="emoji">👵</span><span class="label">Senior citizens</span></div>
+      <div class="aud-card"><span class="emoji">📱</span><span class="label">First-time digital users</span></div>
+      <div class="aud-card"><span class="emoji">🌾</span><span class="label">Rural &amp; underserved communities</span></div>
+      <div class="aud-card"><span class="emoji">🗣️</span><span class="label">Non-English speakers</span></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>SurakshaSetu — Functional prototype built for hackathon submission.</span>
+    <span>Pattern-based analysis · Not a substitute for official bank/government verification.</span>
+  </footer>
+</div>
+
+<script>
+const examples = {
+  "fake-kyc": "Dear Customer, your Bank KYC has EXPIRED. Update immediately within 24 hours to avoid account suspension. Click here: http://kyc-verify-bank-secure.in/update",
+  "lottery": "CONGRATULATIONS! Your mobile number has WON Rs. 25,00,000 in the KBC Lucky Draw 2026. To claim your prize send your Name, Bank Account & Aadhaar number to this WhatsApp number within 12 hours.",
+  "genuine": "Your order #48213 has been shipped and is expected to arrive by Thursday. Track it anytime from the Orders section of the app."
+};
+
+document.querySelectorAll(".chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    document.getElementById("inputText").value = examples[chip.dataset.example];
+  });
+});
+
+/* ---------------- Rule-based scam detection engine ---------------- */
+/* No API key, no network calls — everything runs locally in the browser. */
+
+const RULES = [
+  {
+    test: /\b(kyc|know your customer)\b.{0,30}\b(expire|expired|expiring|suspend|block|verify|update)\b/i,
+    weight: 30,
+    label: "Fake KYC / account-verification pressure"
+  },
+  {
+    test: /\b(account|card|sim)\b.{0,20}\b(block|blocked|suspend|suspended|deactivat\w*|freeze|frozen)\b/i,
+    weight: 25,
+    label: "Threat of account/card/SIM being blocked"
+  },
+  {
+    test: /\b(won|winner|winning|congratulations|lucky draw|lottery|prize)\b/i,
+    weight: 25,
+    label: "Unexpected prize or lottery win claim"
+  },
+  {
+    test: /\b(urgent|immediately|within\s*\d+\s*(hour|hr|minute|min)|act now|last chance|final notice|expire\w* (today|soon))\b/i,
+    weight: 18,
+    label: "Artificial urgency / pressure to act fast"
+  },
+  {
+    test: /\b(otp|one time password|cvv|pin number|aadhaar|aadhar|pan card|bank account number|debit card|credit card number)\b.{0,25}\b(share|send|provide|enter|confirm|verify)\b/i,
+    weight: 35,
+    label: "Requests sensitive info (OTP / Aadhaar / bank / card details)"
+  },
+  {
+    test: /\b(share|send|provide)\b.{0,45}\b(otp|aadhaar|aadhar|pan|cvv|password|pin|bank account|account number)\b/i,
+    weight: 35,
+    label: "Asks you to share OTP/Aadhaar/PAN/bank details"
+  },
+  {
+    test: /https?:\/\/(bit\.ly|tinyurl\.com|t\.co|goo\.gl|is\.gd|shorturl\.at|rebrand\.ly)\S*/i,
+    weight: 20,
+    label: "Uses a shortened/masked link"
+  },
+  {
+    test: /https?:\/\/[^\s]*-?(verify|secure|update|confirm|login|kyc|bank)[^\s]*\.(in|xyz|top|info|online|site|club|tk)\b/i,
+    weight: 22,
+    label: "Suspicious lookalike domain in link"
+  },
+  {
+    test: /\brs\.?\s?[\d,]{4,}|\u20b9\s?[\d,]{4,}/i,
+    weight: 10,
+    label: "Mentions a large cash amount"
+  },
+  {
+    test: /\b(income tax|refund|gst)\b.{0,30}\b(refund|pending|claim|process)\b/i,
+    weight: 20,
+    label: "Fake government refund / tax claim"
+  },
+  {
+    test: /\b(dear customer|dear user|valued customer)\b/i,
+    weight: 8,
+    label: "Generic greeting instead of your actual name"
+  },
+  {
+    test: /\bclick here\b|\bclick below\b|\btap here\b/i,
+    weight: 10,
+    label: "Generic call-to-action link phrasing"
+  },
+  {
+    test: /\b(job offer|work from home|earn.{0,15}(daily|per day|per hour)|part[- ]time income)\b/i,
+    weight: 18,
+    label: "Suspicious easy-money / work-from-home offer"
+  },
+  {
+    test: /\bwhatsapp\b.{0,20}\bnumber\b.{0,20}\b(send|share|claim)\b/i,
+    weight: 16,
+    label: "Asks you to contact a personal WhatsApp number to claim something"
+  }
+];
+
+const SAFE_SIGNALS = [
+  /\border\b.{0,20}\b(shipped|delivered|dispatch)\b/i,
+  /\btrack\b.{0,15}\border\b/i,
+  /\bappointment\b.{0,20}\b(confirmed|scheduled|reminder)\b/i,
+  /\bthank you for\b/i
+];
+
+function analyzeMessageLocally(text){
+  let score = 0;
+  const matchedFlags = [];
+
+  RULES.forEach(rule => {
+    if(rule.test.test(text)){
+      score += rule.weight;
+      matchedFlags.push(rule.label);
+    }
+  });
+
+  const looksGenuine = SAFE_SIGNALS.some(r => r.test(text)) && matchedFlags.length === 0;
+
+  let verdict, confidence, explanation;
+
+  if(looksGenuine || score === 0){
+    verdict = "safe";
+    confidence = matchedFlags.length === 0 ? 82 : 60;
+    explanation = "No common scam patterns were detected in this message. It reads like a routine, genuine notification.";
+  } else if(score < 30){
+    verdict = "caution";
+    confidence = 55 + Math.min(score, 20);
+    explanation = "This message has a few signs worth double-checking before you act on it.";
+  } else if(score < 55){
+    verdict = "caution";
+    confidence = 65 + Math.min(score - 30, 20);
+    explanation = "Several suspicious patterns were found. Verify this independently before clicking any link or sharing information.";
+  } else {
+    verdict = "high_risk";
+    confidence = Math.min(95, 70 + Math.floor((score - 55) / 3));
+    explanation = "This message shows strong, well-known signs of fraud. Treat it as unsafe.";
+  }
+
+  return {
+    verdict,
+    confidence,
+    redFlags: matchedFlags.slice(0, 5),
+    explanation
+  };
+}
+
+const shieldPaths = {
+  safe: `<svg class="verdict-shield" viewBox="0 0 48 48" fill="none">
+    <path d="M24 4L8 11V22C8 33 14.6 41.6 24 44C33.4 41.6 40 33 40 22V11L24 4Z" stroke="#38B88A" stroke-width="2.5" fill="rgba(56,184,138,0.12)"/>
+    <path d="M17 24L22 29L32 18" stroke="#38B88A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`,
+  caution: `<svg class="verdict-shield" viewBox="0 0 48 48" fill="none">
+    <path d="M24 4L8 11V22C8 33 14.6 41.6 24 44C33.4 41.6 40 33 40 22V11L24 4Z" stroke="#D9A441" stroke-width="2.5" fill="rgba(217,164,65,0.12)"/>
+    <path d="M24 17V26" stroke="#D9A441" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="24" cy="31" r="1.6" fill="#D9A441"/>
+  </svg>`,
+  high_risk: `<svg class="verdict-shield" viewBox="0 0 48 48" fill="none">
+    <path d="M24 4L8 11V22C8 33 14.6 41.6 24 44C33.4 41.6 40 33 40 22V11L24 4Z" stroke="#E1544F" stroke-width="2.5" fill="rgba(225,84,79,0.12)"/>
+    <path d="M19 19L29 29M29 19L19 29" stroke="#E1544F" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>`
+};
+
+const verdictLabels = { safe: "Looks Safe", caution: "Use Caution", high_risk: "High Risk" };
+const verdictActions = {
+  safe: "No major red flags found. Still avoid sharing OTPs or passwords with anyone.",
+  caution: "Some suspicious signs found. Verify directly with the official app or helpline before acting.",
+  high_risk: "This shows strong signs of fraud. Do not click any links or share personal/bank details. Report or delete this message."
+};
+
+function renderResult(result){
+  const resultEmpty = document.getElementById("resultEmpty");
+  const resultContent = document.getElementById("resultContent");
+  resultEmpty.style.display = "none";
+  resultContent.style.display = "block";
+
+  const flagsHtml = (result.redFlags && result.redFlags.length)
+    ? `<ul class="redflags">${result.redFlags.map(f => `<li>${f}</li>`).join("")}</ul>`
+    : `<ul class="redflags"><li>No specific red flags detected</li></ul>`;
+
+  resultContent.innerHTML = `
+    <div style="display:flex; flex-direction:column; align-items:center;">
+      ${shieldPaths[result.verdict] || shieldPaths.caution}
+      <div class="verdict-badge ${result.verdict}">${verdictLabels[result.verdict] || "Caution"}</div>
+      <div class="confidence">Confidence: ${result.confidence}%</div>
+      <div class="explanation">${result.explanation}</div>
+      ${flagsHtml}
+      <div class="action-box"><b>What to do</b>${verdictActions[result.verdict] || verdictActions.caution}</div>
+    </div>
+  `;
+}
+
+const analyzeBtn = document.getElementById("analyzeBtn");
+const statusText = document.getElementById("statusText");
+
+analyzeBtn.addEventListener("click", () => {
+  const text = document.getElementById("inputText").value.trim();
+  if(!text){ statusText.textContent = "Paste a message first."; return; }
+
+  statusText.textContent = "Scanning for risk patterns…";
+  analyzeBtn.disabled = true;
+
+  // Tiny delay purely for perceived "scanning" feedback — all processing is instant and local.
+  setTimeout(() => {
+    const result = analyzeMessageLocally(text);
+    renderResult(result);
+    statusText.textContent = "";
+    analyzeBtn.disabled = false;
+  }, 350);
+});
+</script>
+
+</body>
+</html>
